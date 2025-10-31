@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美食抽签筒</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', serif;
+        }
+        
+        body {
+            background-color: #f8f3e6;
+            color: #5c3713;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 20%),
+                radial-gradient(circle at 90% 80%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 20%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            color: #8b4513;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: #a0522d;
+            font-style: italic;
+        }
+        
+        .lottery-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 50px;
+            perspective: 1000px;
+        }
+        
+        .tube-container {
+            position: relative;
+            width: 180px;
+            height: 320px;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .tube {
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 30% 10%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 50%),
+                linear-gradient(to right, #8b4513 0%, #a0522d 30%, #8b4513 70%, #654321 100%);
+            border-radius: 90px 90px 20px 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 15px 25px rgba(0, 0, 0, 0.4),
+                inset 0 -5px 15px rgba(0, 0, 0, 0.3),
+                inset 0 5px 15px rgba(255, 255, 255, 0.2);
+            transform: translateZ(20px);
+        }
+        
+        .tube::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(255, 255, 255, 0.05) 8px,
+                    rgba(255, 255, 255, 0.05) 10px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 15px,
+                    rgba(0, 0, 0, 0.1) 15px,
+                    rgba(0, 0, 0, 0.1) 20px
+                );
+            border-radius: 90px 90px 20px 20px;
+        }
+        
+        .tube-top {
+            position: absolute;
+            top: -15px;
+            left: 15px;
+            width: 150px;
+            height: 30px;
+            background: 
+                radial-gradient(ellipse at center, #654321 0%, #8b4513 70%),
+                repeating-radial-gradient(
+                    ellipse at center,
+                    rgba(0,0,0,0.1) 0%,
+                    rgba(0,0,0,0.1) 1px,
+                    transparent 1px,
+                    transparent 5px
+                );
+            border-radius: 75px;
+            box-shadow: 
+                0 5px 10px rgba(0, 0, 0, 0.3),
+                inset 0 2px 5px rgba(255, 255, 255, 0.1);
+            z-index: 2;
+        }
+        
+        .tube-bottom {
+            position: absolute;
+            bottom: -15px;
+            left: 15px;
+            width: 150px;
+            height: 30px;
+            background: 
+                radial-gradient(ellipse at center, #654321 0%, #8b4513 70%),
+                repeating-radial-gradient(
+                    ellipse at center,
+                    rgba(0,0,0,0.1) 0%,
+                    rgba(0,0,0,0.1) 1px,
+                    transparent 1px,
+                    transparent 5px
+                );
+            border-radius: 75px;
+            box-shadow: 
+                0 -5px 10px rgba(0, 0, 0, 0.3),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.1);
+            z-index: 2;
+        }
+        
+        .sticks-container {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            width: 130px;
+            height: 270px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .stick {
+            width: 120px;
+            height: 10px;
+            background: linear-gradient(to right, #deb887, #f5deb3, #deb887);
+            border-radius: 5px;
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.2),
+                inset 0 1px 2px rgba(255, 255, 255, 0.5);
+            position: relative;
+            transform-origin: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .stick::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 2px;
+            width: 6px;
+            height: 6px;
+            background: #c00;
+            border-radius: 50%;
+        }
+        
+        .stick::after {
+            content: '';
+            position: absolute;
+            right: 5px;
+            top: 2px;
+            width: 6px;
+            height: 6px;
+            background: #c00;
+            border-radius: 50%;
+        }
+        
+        .shake {
+            animation: shake 0.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px) rotate(-2deg); }
+            20%, 40%, 60%, 80% { transform: translateX(8px) rotate(2deg); }
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            color: #a0522d;
+            font-size: 1.2rem;
+            font-style: italic;
+        }
+        
+        .result-area {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+        
+        .result-card {
+            width: 220px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e0d0b8;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-card.milk-tea {
+            border: 2px solid #d4af37;
+            transform: scale(1.05);
+            background: linear-gradient(to bottom, #fff, #fff9e6);
+        }
+        
+        .result-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            color: #8b4513;
+            border-bottom: 1px dashed #e0d0b8;
+            padding-bottom: 8px;
+        }
+        
+        .result-card p {
+            font-size: 1rem;
+            color: #5c3713;
+        }
+        
+        .food-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .history {
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .history h2 {
+            margin-bottom: 20px;
+            color: #8b4513;
+            font-size: 1.8rem;
+            border-bottom: 2px solid #e0d0b8;
+            padding-bottom: 10px;
+        }
+        
+        #history-list {
+            list-style-type: none;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        #history-list li {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0d0b8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+        
+        #history-list li:hover {
+            background-color: rgba(245, 222, 179, 0.3);
+        }
+        
+        #history-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .history-date {
+            color: #a0522d;
+            font-size: 0.95rem;
+            min-width: 150px;
+            text-align: left;
+        }
+        
+        .history-items {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        
+        .history-item {
+            background-color: #f5deb3;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .history-item.milk-tea {
+            background-color: #d4af37;
+            color: white;
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #8b4513, #654321);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to bottom, #a0522d, #8b4513);
+        }
+        
+        .footer {
+            margin-top: 30px;
+            color: #a0522d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .result-area {
+                gap: 15px;
+            }
+            
+            .result-card {
+                width: 100%;
+                max-width: 280px;
+            }
+            
+            .history-items {
+                justify-content: center;
+            }
+            
+            #history-list li {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .history-date {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>美食抽签筒</h1>
+            <p class="subtitle">摇一摇，选出今日美食</p>
+        </header>
+        
+        <div class="lottery-area">
+            <div class="tube-container" id="tube">
+                <div class="tube">
+                    <div class="tube-top"></div>
+                    <div class="tube-bottom"></div>
+                    <div class="sticks-container">
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                        <div class="stick"></div>
+                    </div>
+                </div>
+            </div>
+            <p class="instructions">点击抽签筒摇一摇</p>
+        </div>
+        
+        <div class="result-area" id="result-area">
+            <!-- 抽签结果将在这里显示 -->
+        </div>
+        
+        <div class="history">
+            <h2>抽签记录</h2>
+            <ul id="history-list">
+                <!-- 历史记录将在这里显示 -->
+            </ul>
+            <button id="clear-history">清空记录</button>
+        </div>
+        
+        <div class="footer">
+            <p>每次抽签必含奶茶，祝您用餐愉快！</p>
+        </div>
+    </div>
+
+    <script>
+        // 美食列表（已添加新选项）
+        const foodList = [
+            "麻辣鸡丝干面", "原汤牛肉粉", "麻辣鸭子", "大蒜叶炒肉拌面", 
+            "肉丸粉", "猪脚粉", "汴京炸鸡", "胡记炸炸炸", "旺旺小吃店", 
+            "金玲老店", "笨萝卜浏阳菜馆", "鲁哥饭店", "柳柳菜", 
+            "聚味瞿记", "盟重烧烤", "奶茶", "三汁焖锅", "味千拉面", 
+            "兰州姑娘拉面", "大碗先生"
+        ];
+        
+        // 获取DOM元素
+        const tube = document.getElementById('tube');
+        const resultArea = document.getElementById('result-area');
+        const historyList = document.getElementById('history-list');
+        const clearHistoryBtn = document.getElementById('clear-history');
+        
+        // 从localStorage加载历史记录
+        let history = JSON.parse(localStorage.getItem('foodLotteryHistory')) || [];
+        
+        // 初始化显示历史记录
+        displayHistory();
+        
+        // 点击抽签筒事件
+        tube.addEventListener('click', drawLottery);
+        
+        // 清空历史记录事件
+        clearHistoryBtn.addEventListener('click', clearHistory);
+        
+        // 抽签函数
+        function drawLottery() {
+            // 添加摇晃动画
+            tube.classList.add('shake');
+            
+            // 动画结束后显示结果
+            setTimeout(() => {
+                tube.classList.remove('shake');
+                showResult();
+            }, 800);
+        }
+        
+        // 显示抽签结果
+        function showResult() {
+            // 清空结果区域
+            resultArea.innerHTML = '';
+            
+            // 随机选择两个非奶茶的美食
+            const nonMilkTeaFoods = foodList.filter(food => food !== '奶茶');
+            const selectedFoods = [];
+            
+            // 随机选择两个不同的美食
+            while (selectedFoods.length < 2) {
+                const randomIndex = Math.floor(Math.random() * nonMilkTeaFoods.length);
+                const selectedFood = nonMilkTeaFoods[randomIndex];
+                
+                if (!selectedFoods.includes(selectedFood)) {
+                    selectedFoods.push(selectedFood);
+                }
+            }
+            
+            // 添加奶茶
+            selectedFoods.push('奶茶');
+            
+            // 打乱顺序
+            shuffleArray(selectedFoods);
+            
+            // 创建结果卡片
+            selectedFoods.forEach(food => {
+                const card = document.createElement('div');
+                card.className = `result-card ${food === '奶茶' ? 'milk-tea' : ''}`;
+                
+                // 添加食物图标
+                const icon = document.createElement('div');
+                icon.className = 'food-icon';
+                icon.textContent = getFoodIcon(food);
+                
+                card.appendChild(icon);
+                card.innerHTML += `
+                    <h3>${food}</h3>
+                    <p>今日推荐美食</p>
+                `;
+                
+                resultArea.appendChild(card);
+            });
+            
+            // 保存到历史记录
+            saveToHistory(selectedFoods);
+        }
+        
+        // 获取食物图标
+        function getFoodIcon(food) {
+            const icons = {
+                "麻辣鸡丝干面": "🍜",
+                "原汤牛肉粉": "🍲",
+                "麻辣鸭子": "🦆",
+                "大蒜叶炒肉拌面": "🍝",
+                "肉丸粉": "🥣",
+                "猪脚粉": "🍖",
+                "汴京炸鸡": "🍗",
+                "胡记炸炸炸": "🍢",
+                "旺旺小吃店": "🏪",
+                "金玲老店": "🏮",
+                "笨萝卜浏阳菜馆": "🥕",
+                "鲁哥饭店": "🍚",
+                "柳柳菜": "🥬",
+                "聚味瞿记": "🥘",
+                "盟重烧烤": "🔥",
+                "奶茶": "🧋",
+                "三汁焖锅": "🍲",
+                "味千拉面": "🍜",
+                "兰州姑娘拉面": "🍜",
+                "大碗先生": "🍚"
+            };
+            
+            return icons[food] || "🍽️";
+        }
+        
+        // 打乱数组顺序
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // 保存到历史记录
+        function saveToHistory(foods) {
+            const record = {
+                date: new Date().toLocaleString(),
+                items: foods
+            };
+            
+            history.unshift(record); // 添加到开头
+            
+            // 只保留最近10条记录
+            if (history.length > 10) {
+                history = history.slice(0, 10);
+            }
+            
+            // 保存到localStorage
+            localStorage.setItem('foodLotteryHistory', JSON.stringify(history));
+            
+            // 更新显示
+            displayHistory();
+        }
+        
+        // 显示历史记录
+        function displayHistory() {
+            historyList.innerHTML = '';
+            
+            if (history.length === 0) {
+                const emptyItem = document.createElement('li');
+                emptyItem.textContent = '暂无抽签记录';
+                historyList.appendChild(emptyItem);
+                return;
+            }
+            
+            history.forEach(record => {
+                const listItem = document.createElement('li');
+                
+                const dateSpan = document.createElement('span');
+                dateSpan.className = 'history-date';
+                dateSpan.textContent = record.date;
+                
+                const itemsDiv = document.createElement('div');
+                itemsDiv.className = 'history-items';
+                
+                record.items.forEach(item => {
+                    const itemSpan = document.createElement('span');
+                    itemSpan.className = `history-item ${item === '奶茶' ? 'milk-tea' : ''}`;
+                    itemSpan.textContent = item;
+                    itemsDiv.appendChild(itemSpan);
+                });
+                
+                listItem.appendChild(dateSpan);
+                listItem.appendChild(itemsDiv);
+                historyList.appendChild(listItem);
+            });
+        }
+        
+        // 清空历史记录
+        function clearHistory() {
+            if (confirm('确定要清空所有抽签记录吗？')) {
+                history = [];
+                localStorage.removeItem('foodLotteryHistory');
+                displayHistory();
+            }
+        }
+    </script>
+</body>
+</html>
